@@ -1,0 +1,10 @@
+{
+  "name": "calendar-event-icons-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calendar card for Home Assistant with a moving icon for every event, picked from its title",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "node tools/build.js", "test": "node --test" }
+}

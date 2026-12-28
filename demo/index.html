@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>calendar-event-icons-card</title>
+<style>
+  body { --primary-text-color: #e8eef2; --secondary-text-color: #a9b8c3; --primary-color: #4fc3f7; --card-background-color: #1f2a35; margin: 0; padding: 24px; background: #131a21; font: 16px/1.5 system-ui, sans-serif; color: var(--primary-text-color); }
+  body.light { --primary-text-color: #1b2730; --secondary-text-color: #51616e; --primary-color: #0288d1; --card-background-color: #ffffff; background: #e9eef2; }
+  main { max-width: 1240px; margin: auto; display: grid; gap: 24px; } .narrow { max-width: 620px; }
+</style>
+</head>
+<body>
+<main id="cards"></main>
+<script src="../dist/calendar-event-icons-card.js"></script>
+<script>
+customElements.define('ha-card', class extends HTMLElement {
+  connectedCallback() { this.attachShadow({ mode: 'open' }).innerHTML = '<style>:host { background: var(--card-background-color); border-radius: 18px; }</style><slot></slot>'; }
+});
+/* A made-up Home Assistant, so that the card can be seen without one. ?lang=de&theme=light */
+const q = new URLSearchParams(location.search), de = q.get('lang') === 'de', light = q.get('theme') === 'light';
+document.body.classList.toggle('light', light);
+const day = (offset, h, m = 0) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, h, m).toISOString(); };
+const date = offset => { const d = new Date(); d.setDate(d.getDate() + offset); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+const timed = (summary, offset, h, length = 1, more = {}) => ({ summary, start: { dateTime: day(offset, h) }, end: { dateTime: day(offset, h + length) }, ...more });
+const whole = (summary, offset, length = 1) => ({ summary, start: { date: date(offset) }, end: { date: date(offset + length) } });
+const soon = new Date(Date.now() + 95 * 60000), running = new Date(Date.now() - 20 * 60000);
+const span = (summary, start, minutes) => ({ summary, start: { dateTime: start.toISOString() }, end: { dateTime: new Date(start.getTime() + minutes * 60000).toISOString() } });
+const EVENTS = {
+  'calendar.family': [whole(de ? 'Geburtstag Oma' : "Grandma's birthday", 1), timed(de ? 'Pizza essen' : 'Pizza night', 2, 18, 2), whole(de ? 'Städtereise Rom' : 'Trip to Rome', 5, 2)],
+  'calendar.children': [span(de ? 'Klavierunterricht' : 'Piano lesson', soon, 60), timed(de ? 'Fußballtraining' : 'Soccer practice', 1, 16, 2), timed(de ? 'Zahnarzt' : 'Dentist', 3, 9, 1, { location: 'Main Street 1' }), timed('Yoga', 4, 19)],
+  'calendar.house': [span(de ? 'Staubsaugen' : 'Vacuum the house', running, 60), whole(de ? 'Restmüll' : 'Residual waste', 2), whole(de ? 'Altpapier' : 'Waste paper', 4)],
+};
+const NAMES = de ? { family: 'Familie', children: 'Kinder', house: 'Haushalt' } : { family: 'Family', children: 'Children', house: 'House' };
+const hass = {
+  locale: { language: de ? 'de' : 'en', time_format: 'language', first_weekday: 'language' }, themes: { darkMode: !light },
+  states: Object.fromEntries(Object.entries(NAMES).map(([id, name]) => [`calendar.${id}`, { last_updated: '1', attributes: { friendly_name: name } }])),
+  callApi: async (_method, path) => {
+    const [, id, search] = /^calendars\/([^?]+)\?(.*)$/.exec(path), range = new URLSearchParams(search);
+    const time = v => new Date(v.date ? `${v.date}T00:00:00` : v.dateTime);
+    return EVENTS[id].filter(e => time(e.start) < new Date(range.get('end')) && time(e.end) > new Date(range.get('start')));
+  },
+};
+for (const [config, name] of [[{}, ''], [{ view: 'list', show_next: false, show_navigation: false }, 'narrow']]) {
+  const card = document.createElement('calendar-event-icons-card');
+  card.setConfig({ entities: Object.keys(EVENTS), ...config });
+  card.className = name;
+  card.hass = hass;
+  document.getElementById('cards').append(card);
+}
+</script>
+</body>
+</html>
