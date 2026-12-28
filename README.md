@@ -17,7 +17,7 @@ A calendar card for Home Assistant. Every event gets a moving icon that fits its
 
 ## Install
 
-**With HACS:** HACS → menu at the top right → *Custom repositories* → add `https://github.com/smallbits-studio/calendar-event-icons-card` with the type *Dashboard*. Then search for "Calendar Event Icons Card" and download it.
+**With the Marketplace (Home Assistant 2026.11 or newer) or HACS (older versions):** Settings → Marketplace, or HACS in the sidebar → menu at the top right → *Custom repositories* → add `https://github.com/smallbits-studio/calendar-event-icons-card` with the type *Dashboard*. Then search for "Calendar Event Icons Card" and download it.
 
 **By hand:** Copy `dist/calendar-event-icons-card.js` to the folder `config/www`. Then add `/local/calendar-event-icons-card.js` as a *JavaScript module* under Settings → Dashboards → menu → Resources.
 
@@ -82,7 +82,7 @@ Eine Kalender-Karte für Home Assistant. Jeder Termin bekommt ein bewegtes Icon,
 
 ![Liste](docs/list.png)
 
-**Installieren mit HACS:** HACS → Menü oben rechts → *Benutzerdefinierte Repositories* → `https://github.com/smallbits-studio/calendar-event-icons-card` mit dem Typ *Dashboard* hinzufügen. Danach nach „Calendar Event Icons Card“ suchen, herunterladen und den Browser neu laden.
+**Installieren mit dem Marketplace (ab Home Assistant 2026.11) oder HACS (ältere Versionen):** Einstellungen → Marketplace, oder HACS in der Seitenleiste → Menü oben rechts → *Benutzerdefinierte Repositorys* → `https://github.com/smallbits-studio/calendar-event-icons-card` mit dem Typ *Dashboard* hinzufügen. Danach nach „Calendar Event Icons Card“ suchen, herunterladen und den Browser neu laden.
 
 **Benutzen:** Dashboard bearbeiten, Karte hinzufügen, nach „Calendar Event Icons Card“ suchen und die Kalender auswählen. Ansicht, Anzahl der Tage und alles Weitere lässt sich anklicken. Eigene Namen und Farben für Kalender gehen in YAML, siehe oben.
 
